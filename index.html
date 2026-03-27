@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloomCare — Women's Healthcare</title>
+  <style>
+    /* ── RESET & BASE ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --pink:       #f9a8c9;
+      --pink-light: #fde8f1;
+      --pink-dark:  #e75480;
+      --lavender:   #c9b8e8;
+      --lav-light:  #f0ebfa;
+      --lav-dark:   #7c5cbf;
+      --white:      #ffffff;
+      --off-white:  #fdf6fb;
+      --text:       #3d2c3e;
+      --text-light: #7a6080;
+      --border:     #e8d5ee;
+      --success:    #6dbf8a;
+      --error:      #e07070;
+      --shadow:     0 4px 24px rgba(180,120,180,0.10);
+      --radius:     16px;
+      --transition: 0.25s ease;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--off-white);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    a { color: var(--lav-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; }
+
+    /* ── SCROLLBAR ────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--pink-light); }
+    ::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 99px; }
+
+    /* ── TYPOGRAPHY ───────────────────────────────────────────────── */
+    h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; }
+    h2 { font-size: clamp(1.4rem, 3vw, 2rem);   font-weight: 700; }
+    h3 { font-size: 1.15rem; font-weight: 600; }
+    p  { color: var(--text-light); }
+
+    /* ── UTILITY ──────────────────────────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+    .section-title {
+      text-align: center; margin-bottom: 2.5rem;
+    }
+    .section-title span {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--pink-dark), var(--lav-dark));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .section-title p { margin-top: .4rem; font-size: .95rem; }
+    .badge {
+      display: inline-block; padding: .2rem .75rem;
+      background: var(--pink-light); color: var(--pink-dark);
+      border-radius: 99px; font-size: .78rem; font-weight: 600;
+      margin-bottom: .75rem;
+    }
+    .card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 1.75rem;
+      border: 1px solid var(--border);
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(180,120,180,0.16); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.25rem; }
+    section { padding: 5rem 0; }
+    section:nth-child(even) { background: var(--lav-light); }
+
+    /* ── BUTTONS ──────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .7rem 1.6rem; border-radius: 99px; font-weight: 600;
+      font-size: .95rem; cursor: pointer; border: none;
+      transition: all var(--transition);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink-dark), var(--lav-dark));
+      color: #fff; box-shadow: 0 4px 14px rgba(231,84,128,.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(231,84,128,.4); }
+    .btn-outline {
+      background: transparent; color: var(--pink-dark);
+      border: 2px solid var(--pink-dark);
+    }
+    .btn-outline:hover { background: var(--pink-light); }
+    .btn-sos {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      color: #fff; font-size: 1.1rem; padding: 1rem 2.5rem;
+      box-shadow: 0 4px 20px rgba(231,76,60,.4);
+      animation: pulse-sos 2s infinite;
+    }
+    .btn-sos:hover { transform: scale(1.05); }
+    @keyframes pulse-sos {
+      0%,100% { box-shadow: 0 4px 20px rgba(231,76,60,.4); }
+      50%      { box-shadow: 0 4px 32px rgba(231,76,60,.7); }
+    }
+
+    /* ── NAVBAR ───────────────────────────────────────────────────── */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow var(--transition);
+    }
+    #navbar.scrolled { box-shadow: 0 2px 20px rgba(180,120,180,.15); }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .nav-logo {
+      font-size: 1.35rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--pink-dark), var(--lav-dark));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; gap: 1.75rem; list-style: none; }
+    .nav-links a {
+      font-size: .9rem; font-weight: 500; color: var(--text);
+      position: relative; padding-bottom: 2px;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: linear-gradient(135deg, var(--pink-dark), var(--lav-dark));
+      transition: width var(--transition);
+    }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a:hover { text-decoration: none; color: var(--pink-dark); }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 2px;
+      background: var(--text); border-radius: 2px;
+      transition: all var(--transition);
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    @media (max-width: 768px) {
+      .hamburger { display: flex; }
+      .nav-links {
+        display: none; flex-direction: column; gap: 0;
+        position: absolute; top: 64px; left: 0; right: 0;
+        background: var(--white); border-bottom: 1px solid var(--border);
+        padding: .5rem 0;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links li a { display: block; padding: .75rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ──────────────────────────────────────────────────────── -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <div class="nav-logo">🌸 BloomCare</div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#hero">Home</a></li>
+      <li><a href="#menstrual">Cycle Info</a></li>
+      <li><a href="#tips">Health Tips</a></li>
+      <li><a href="#appointment">Appointment</a></li>
+      <li><a href="#emergency">Emergency</a></li>
+      <li><a href="#profile">My Profile</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────────────────── -->
+<section id="hero" style="padding-top:9rem;padding-bottom:5rem;background:linear-gradient(135deg,#fde8f1 0%,#f0ebfa 100%);">
+  <div class="container" style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;">
+    <div>
+      <div class="badge">🌸 Your Wellness, Our Priority</div>
+      <h1 style="margin-bottom:1rem;line-height:1.2;">
+        Empowering Women's<br/>
+        <span style="background:linear-gradient(135deg,var(--pink-dark),var(--lav-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Health &amp; Wellness</span>
+      </h1>
+      <p style="font-size:1.05rem;margin-bottom:2rem;max-width:480px;">
+        Comprehensive healthcare guidance, cycle tracking information, expert health tips,
+        and easy appointment booking — all in one place.
+      </p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="#appointment" class="btn btn-primary">📅 Book Appointment</a>
+        <a href="#menstrual" class="btn btn-outline">Learn More</a>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:10rem;line-height:1;animation:float 3s ease-in-out infinite;">🌺</div>
+  </div>
+</section>
+<style>
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-18px)} }
+  @media(max-width:640px){
+    #hero > .container { grid-template-columns:1fr; text-align:center; }
+    #hero > .container > div:last-child { font-size:6rem; }
+    #hero > .container > div:first-child > div[style*="flex"] { justify-content:center; }
+  }
+</style>
+
+<!-- ── STATS BAR ────────────────────────────────────────────────────── -->
+<div style="background:linear-gradient(135deg,var(--pink-dark),var(--lav-dark));color:#fff;padding:2rem 0;">
+  <div class="container">
+    <div class="grid-4" style="text-align:center;">
+      <div><div style="font-size:2rem;font-weight:800;">5000+</div><div style="opacity:.85;font-size:.9rem;">Patients Served</div></div>
+      <div><div style="font-size:2rem;font-weight:800;">20+</div><div style="opacity:.85;font-size:.9rem;">Specialists</div></div>
+      <div><div style="font-size:2rem;font-weight:800;">24/7</div><div style="opacity:.85;font-size:.9rem;">Support Available</div></div>
+      <div><div style="font-size:2rem;font-weight:800;">98%</div><div style="opacity:.85;font-size:.9rem;">Satisfaction Rate</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MENSTRUAL CYCLE ──────────────────────────────────────────────── -->
+<section id="menstrual">
+  <div class="container">
+    <div class="section-title">
+      <div class="badge">🩸 Cycle Awareness</div>
+      <h2><span>Menstrual Cycle Information</span></h2>
+      <p>Understanding your cycle is the foundation of women's health.</p>
+    </div>
+
+    <!-- Phase cards -->
+    <div class="grid-4" style="margin-bottom:3rem;">
+      <div class="card" style="border-top:4px solid #f9a8c9;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">🌑</div>
+        <h3>Menstruation</h3>
+        <div class="badge">Day 1 – 5</div>
+        <p style="font-size:.88rem;margin-top:.5rem;">The uterine lining sheds. Bleeding occurs. Rest and iron-rich foods are recommended.</p>
+      </div>
+      <div class="card" style="border-top:4px solid #c9b8e8;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">🌒</div>
+        <h3>Follicular</h3>
+        <div class="badge" style="background:var(--lav-light);color:var(--lav-dark);">Day 1 – 13</div>
+        <p style="font-size:.88rem;margin-top:.5rem;">Follicles mature in the ovary. Estrogen rises. Energy and mood typically improve.</p>
+      </div>
+      <div class="card" style="border-top:4px solid #f9c8a8;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">🌕</div>
+        <h3>Ovulation</h3>
+        <div class="badge" style="background:#fff3e8;color:#c87941;">Day 14</div>
+        <p style="font-size:.88rem;margin-top:.5rem;">A mature egg is released. Peak fertility window. Energy and libido are highest.</p>
+      </div>
+      <div class="card" style="border-top:4px solid #a8d8c9;text-align:center;">
+        <div style="font-size:2.5rem;margin-bottom:.5rem;">🌘</div>
+        <h3>Luteal</h3>
+        <div class="badge" style="background:#e8f5f0;color:#3a8a6e;">Day 15 – 28</div>
+        <p style="font-size:.88rem;margin-top:.5rem;">Progesterone rises. PMS symptoms may appear. Body prepares for next cycle.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Symptoms -->
+      <div class="card">
+        <h3 style="margin-bottom:1rem;">⚠️ Common Symptoms</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.6rem;">
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--pink-dark);">●</span> Cramping or pelvic pain</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--pink-dark);">●</span> Bloating and water retention</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--pink-dark);">●</span> Breast tenderness</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--pink-dark);">●</span> Mood changes or irritability</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--pink-dark);">●</span> Fatigue and low energy</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--pink-dark);">●</span> Headaches or migraines</li>
+        </ul>
+      </div>
+      <!-- When to see a doctor -->
+      <div class="card" style="background:linear-gradient(135deg,#fff0f5,#f5f0ff);">
+        <h3 style="margin-bottom:1rem;">🩺 When to See a Doctor</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.6rem;">
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--lav-dark);">✦</span> Periods lasting longer than 7 days</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--lav-dark);">✦</span> Extremely heavy bleeding</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--lav-dark);">✦</span> Severe pain disrupting daily life</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--lav-dark);">✦</span> Cycles shorter than 21 or longer than 35 days</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--lav-dark);">✦</span> Sudden changes in your regular pattern</li>
+          <li style="display:flex;align-items:center;gap:.6rem;"><span style="color:var(--lav-dark);">✦</span> Missed periods (if not pregnant)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HEALTH TIPS ──────────────────────────────────────────────────── -->
+<section id="tips">
+  <div class="container">
+    <div class="section-title">
+      <div class="badge">💡 Wellness Guide</div>
+      <h2><span>Health Tips for Women</span></h2>
+      <p>Small daily habits that make a big difference to your wellbeing.</p>
+    </div>
+
+    <!-- Tab buttons -->
+    <div style="display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap;margin-bottom:2.5rem;">
+      <button class="btn btn-primary tip-tab" data-tab="nutrition" onclick="switchTab('nutrition')">🥗 Nutrition</button>
+      <button class="btn btn-outline tip-tab" data-tab="mental" onclick="switchTab('mental')">🧠 Mental Health</button>
+      <button class="btn btn-outline tip-tab" data-tab="fitness" onclick="switchTab('fitness')">🏃 Fitness</button>
+    </div>
+
+    <!-- Nutrition -->
+    <div id="tab-nutrition" class="tip-panel">
+      <div class="grid-3">
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🥬</div><h3>Iron-Rich Foods</h3><p style="margin-top:.5rem;font-size:.9rem;">Replenish iron lost during menstruation with spinach, lentils, lean meat, and fortified cereals.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🥛</div><h3>Calcium &amp; Vitamin D</h3><p style="margin-top:.5rem;font-size:.9rem;">Support bone density with dairy, fortified plant milks, and safe sun exposure daily.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🐟</div><h3>Omega-3 Fatty Acids</h3><p style="margin-top:.5rem;font-size:.9rem;">Salmon, walnuts, and flaxseed support heart health and reduce inflammation.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">💧</div><h3>Stay Hydrated</h3><p style="margin-top:.5rem;font-size:.9rem;">Aim for 8 glasses of water daily. Herbal teas and coconut water are great alternatives.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🫘</div><h3>Folate Sources</h3><p style="margin-top:.5rem;font-size:.9rem;">Leafy greens, beans, and citrus fruits provide folate — essential during reproductive years.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🚫</div><h3>Limit Processed Foods</h3><p style="margin-top:.5rem;font-size:.9rem;">Reduce excess sugar, sodium, and ultra-processed snacks to support hormonal balance.</p></div>
+      </div>
+    </div>
+
+    <!-- Mental Health -->
+    <div id="tab-mental" class="tip-panel" style="display:none;">
+      <div class="grid-3">
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🧘</div><h3>Mindfulness Daily</h3><p style="margin-top:.5rem;font-size:.9rem;">Even 10 minutes of meditation or deep breathing can significantly reduce stress and anxiety.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">😴</div><h3>Prioritise Sleep</h3><p style="margin-top:.5rem;font-size:.9rem;">Aim for 7–9 hours of quality sleep. A consistent bedtime routine improves mood and cognition.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">💬</div><h3>Talk It Out</h3><p style="margin-top:.5rem;font-size:.9rem;">Share your feelings with a trusted friend, family member, or mental health professional.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">📵</div><h3>Digital Detox</h3><p style="margin-top:.5rem;font-size:.9rem;">Limit social media if it affects your self-image. Schedule screen-free time each day.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🌿</div><h3>Nature Therapy</h3><p style="margin-top:.5rem;font-size:.9rem;">Spending time outdoors reduces cortisol levels and boosts serotonin naturally.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🩺</div><h3>Seek Help Early</h3><p style="margin-top:.5rem;font-size:.9rem;">Persistent sadness, anxiety, or mood changes lasting 2+ weeks deserve professional attention.</p></div>
+      </div>
+    </div>
+
+    <!-- Fitness -->
+    <div id="tab-fitness" class="tip-panel" style="display:none;">
+      <div class="grid-3">
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🚶</div><h3>Daily Walking</h3><p style="margin-top:.5rem;font-size:.9rem;">30 minutes of brisk walking daily improves cardiovascular health and lifts your mood.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🏋️</div><h3>Strength Training</h3><p style="margin-top:.5rem;font-size:.9rem;">Twice-weekly resistance training maintains bone density and muscle mass as you age.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🧘</div><h3>Yoga &amp; Pilates</h3><p style="margin-top:.5rem;font-size:.9rem;">Improves flexibility, core strength, and reduces stress-related hormonal imbalances.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🚴</div><h3>Cardio Variety</h3><p style="margin-top:.5rem;font-size:.9rem;">Mix cycling, swimming, or dancing to keep workouts enjoyable and sustainable.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🩸</div><h3>Cycle-Aware Exercise</h3><p style="margin-top:.5rem;font-size:.9rem;">Adjust intensity to your cycle phase. Rest during menstruation; push harder post-period.</p></div>
+        <div class="card"><div style="font-size:2rem;margin-bottom:.75rem;">🎯</div><h3>150 Min / Week</h3><p style="margin-top:.5rem;font-size:.9rem;">WHO recommends at least 150 minutes of moderate aerobic activity per week for adults.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .tip-panel { animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+</style>
+""
+
+<!-- ── APPOINTMENT ──────────────────────────────────────────────────── -->
+<section id="appointment">
+  <div class="container">
+    <div class="section-title">
+      <div class="badge">📅 Book a Visit</div>
+      <h2><span>Book an Appointment</span></h2>
+      <p>Schedule a consultation with one of our specialists in minutes.</p>
+    </div>
+
+    <div style="max-width:680px;margin:0 auto;">
+      <div class="card">
+        <div id="appt-msg" style="display:none;padding:.9rem 1.2rem;border-radius:10px;margin-bottom:1.5rem;font-weight:500;font-size:.95rem;"></div>
+        <form id="appt-form" novalidate>
+
+          <div class="grid-2" style="gap:1.25rem;margin-bottom:1.25rem;">
+            <div>
+              <label class="form-label" for="a-name">Full Name *</label>
+              <input class="form-input" id="a-name" type="text" placeholder="e.g. Priya Sharma" />
+              <span class="form-error" id="err-a-name"></span>
+            </div>
+            <div>
+              <label class="form-label" for="a-phone">Phone Number *</label>
+              <input class="form-input" id="a-phone" type="tel" placeholder="e.g. 9876543210" />
+              <span class="form-error" id="err-a-phone"></span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <label class="form-label" for="a-email">Email Address *</label>
+            <input class="form-input" id="a-email" type="email" placeholder="e.g. priya@email.com" />
+            <span class="form-error" id="err-a-email"></span>
+          </div>
+
+          <div class="grid-2" style="gap:1.25rem;margin-bottom:1.25rem;">
+            <div>
+              <label class="form-label" for="a-date">Preferred Date *</label>
+              <input class="form-input" id="a-date" type="date" />
+              <span class="form-error" id="err-a-date"></span>
+            </div>
+            <div>
+              <label class="form-label" for="a-time">Preferred Time *</label>
+              <input class="form-input" id="a-time" type="time" />
+              <span class="form-error" id="err-a-time"></span>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:1.25rem;margin-bottom:1.25rem;">
+            <div>
+              <label class="form-label" for="a-doctor">Select Specialist *</label>
+              <select class="form-input" id="a-doctor">
+                <option value="">-- Choose a Doctor --</option>
+                <option>Dr. Anita Rao — Gynaecologist</option>
+                <option>Dr. Meena Pillai — Obstetrician</option>
+                <option>Dr. Sunita Verma — Endocrinologist</option>
+                <option>Dr. Kavitha Nair — Nutritionist</option>
+                <option>Dr. Rekha Iyer — Psychiatrist</option>
+                <option>Dr. Pooja Mehta — General Physician</option>
+              </select>
+              <span class="form-error" id="err-a-doctor"></span>
+            </div>
+            <div>
+              <label class="form-label" for="a-type">Visit Type</label>
+              <select class="form-input" id="a-type">
+                <option value="in-person">In-Person</option>
+                <option value="video">Video Consultation</option>
+                <option value="phone">Phone Consultation</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.5rem;">
+            <label class="form-label" for="a-notes">Additional Notes</label>
+            <textarea class="form-input" id="a-notes" rows="3" placeholder="Describe your symptoms or concerns (optional)..." style="resize:vertical;"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            📅 Confirm Appointment
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .form-label { display:block; font-size:.85rem; font-weight:600; color:var(--text); margin-bottom:.4rem; }
+  .form-input {
+    width:100%; padding:.65rem 1rem; border:1.5px solid var(--border);
+    border-radius:10px; font-size:.95rem; color:var(--text);
+    background:var(--off-white); transition:border-color var(--transition), box-shadow var(--transition);
+    font-family:inherit;
+  }
+  .form-input:focus { outline:none; border-color:var(--pink-dark); box-shadow:0 0 0 3px rgba(231,84,128,.12); }
+  .form-input.invalid { border-color:var(--error); }
+  .form-error { display:block; font-size:.78rem; color:var(--error); margin-top:.25rem; min-height:1rem; }
+</style>
+
+<!-- ── EMERGENCY ────────────────────────────────────────────────────── -->
+<section id="emergency" style="background:linear-gradient(135deg,#fff0f5,#f5f0ff);">
+  <div class="container">
+    <div class="section-title">
+      <div class="badge" style="background:#ffe0e0;color:#c0392b;">🚨 Emergency</div>
+      <h2><span>Emergency Contacts &amp; SOS</span></h2>
+      <p>In a medical emergency, act fast. Help is always available.</p>
+    </div>
+
+    <!-- SOS Button -->
+    <div style="text-align:center;margin-bottom:3rem;">
+      <button class="btn btn-sos" onclick="triggerSOS()">
+        🆘 PRESS SOS — GET HELP NOW
+      </button>
+      <p style="margin-top:.75rem;font-size:.85rem;">Pressing SOS will display emergency instructions and helpline numbers.</p>
+    </div>
+
+    <!-- SOS Panel (hidden by default) -->
+    <div id="sos-panel" style="display:none;background:#fff0f0;border:2px solid #e74c3c;border-radius:var(--radius);padding:1.75rem;margin-bottom:2.5rem;animation:fadeIn .3s ease;">
+      <h3 style="color:#c0392b;margin-bottom:1rem;">🚨 Emergency Mode Activated</h3>
+      <p style="color:#c0392b;font-weight:600;margin-bottom:1rem;">Call one of these numbers immediately:</p>
+      <div class="grid-3" style="gap:1rem;">
+        <div style="background:#fff;border-radius:10px;padding:1rem;text-align:center;border:1px solid #f5c6c6;">
+          <div style="font-size:1.5rem;font-weight:800;color:#c0392b;">112</div>
+          <div style="font-size:.85rem;color:#666;">National Emergency</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:1rem;text-align:center;border:1px solid #f5c6c6;">
+          <div style="font-size:1.5rem;font-weight:800;color:#c0392b;">108</div>
+          <div style="font-size:.85rem;color:#666;">Ambulance</div>
+        </div>
+        <div style="background:#fff;border-radius:10px;padding:1rem;text-align:center;border:1px solid #f5c6c6;">
+          <div style="font-size:1.5rem;font-weight:800;color:#c0392b;">1091</div>
+          <div style="font-size:.85rem;color:#666;">Women's Helpline</div>
+        </div>
+      </div>
+      <p style="margin-top:1rem;font-size:.9rem;color:#c0392b;">Stay calm. If possible, unlock your door and wait for help to arrive.</p>
+      <button class="btn btn-outline" style="margin-top:1rem;border-color:#c0392b;color:#c0392b;" onclick="closeSOS()">✕ Close Emergency Panel</button>
+    </div>
+
+    <!-- Helpline table -->
+    <div class="card" style="overflow-x:auto;">
+      <h3 style="margin-bottom:1.25rem;">📞 National Helplines</h3>
+      <table style="width:100%;border-collapse:collapse;font-size:.92rem;">
+        <thead>
+          <tr style="background:linear-gradient(135deg,var(--pink-light),var(--lav-light));">
+            <th style="padding:.75rem 1rem;text-align:left;border-bottom:2px solid var(--border);">Service</th>
+            <th style="padding:.75rem 1rem;text-align:left;border-bottom:2px solid var(--border);">Number</th>
+            <th style="padding:.75rem 1rem;text-align:left;border-bottom:2px solid var(--border);">Availability</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:.7rem 1rem;">🚨 National Emergency</td><td style="padding:.7rem 1rem;font-weight:700;color:#c0392b;">112</td><td style="padding:.7rem 1rem;">24 / 7</td></tr>
+          <tr style="border-bottom:1px solid var(--border);background:var(--off-white);"><td style="padding:.7rem 1rem;">🚑 Ambulance</td><td style="padding:.7rem 1rem;font-weight:700;color:#c0392b;">108</td><td style="padding:.7rem 1rem;">24 / 7</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:.7rem 1rem;">👩 Women's Helpline</td><td style="padding:.7rem 1rem;font-weight:700;color:var(--pink-dark);">1091</td><td style="padding:.7rem 1rem;">24 / 7</td></tr>
+          <tr style="border-bottom:1px solid var(--border);background:var(--off-white);"><td style="padding:.7rem 1rem;">🧠 iCall Mental Health</td><td style="padding:.7rem 1rem;font-weight:700;color:var(--lav-dark);">9152987821</td><td style="padding:.7rem 1rem;">Mon–Sat, 8am–10pm</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:.7rem 1rem;">💜 Vandrevala Foundation</td><td style="padding:.7rem 1rem;font-weight:700;color:var(--lav-dark);">1860-2662-345</td><td style="padding:.7rem 1rem;">24 / 7</td></tr>
+          <tr><td style="padding:.7rem 1rem;">🏠 Domestic Violence</td><td style="padding:.7rem 1rem;font-weight:700;color:#c0392b;">181</td><td style="padding:.7rem 1rem;">24 / 7</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Clinic address -->
+    <div class="card" style="margin-top:1.5rem;background:linear-gradient(135deg,var(--pink-light),var(--lav-light));">
+      <h3 style="margin-bottom:.75rem;">🏥 BloomCare Clinic</h3>
+      <address style="font-style:normal;color:var(--text-light);line-height:2;">
+        12, Health Avenue, Koramangala, Bengaluru — 560034<br/>
+        📞 <a href="tel:+918012345678">+91 80 1234 5678</a><br/>
+        ✉️ <a href="mailto:emergency@bloomcare.in">emergency@bloomcare.in</a>
+      </address>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROFILE ────────────────────────────────────────────────────────── -->
+<section id="profile">
+  <div class="container">
+    <div class="section-title">
+      <div class="badge">👤 My Account</div>
+      <h2><span>My Health Profile</span></h2>
+      <p>Keep your details up to date for personalised care.</p>
+    </div>
+
+    <div style="max-width:680px;margin:0 auto;">
+      <div class="card">
+        <div id="profile-msg" style="display:none;padding:.9rem 1.2rem;border-radius:10px;margin-bottom:1.5rem;font-weight:500;font-size:.95rem;"></div>
+        <form id="profile-form" novalidate>
+
+          <div class="grid-2" style="gap:1.25rem;margin-bottom:1.25rem;">
+            <div>
+              <label class="form-label" for="p-name">Full Name *</label>
+              <input class="form-input" id="p-name" type="text" placeholder="Your full name" />
+              <span class="form-error" id="err-p-name"></span>
+            </div>
+            <div>
+              <label class="form-label" for="p-age">Age *</label>
+              <input class="form-input" id="p-age" type="number" placeholder="e.g. 28" min="10" max="100" />
+              <span class="form-error" id="err-p-age"></span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <label class="form-label" for="p-email">Email Address *</label>
+            <input class="form-input" id="p-email" type="email" placeholder="e.g. priya@email.com" />
+            <span class="form-error" id="err-p-email"></span>
+          </div>
+
+          <div class="grid-2" style="gap:1.25rem;margin-bottom:1.25rem;">
+            <div>
+              <label class="form-label" for="p-blood">Blood Group</label>
+              <select class="form-input" id="p-blood">
+                <option value="">-- Select --</option>
+                <option>A+</option><option>A−</option>
+                <option>B+</option><option>B−</option>
+                <option>AB+</option><option>AB−</option>
+                <option>O+</option><option>O−</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="p-diet">Diet Preference</label>
+              <select class="form-input" id="p-diet">
+                <option value="">-- Select --</option>
+                <option>Vegetarian</option>
+                <option>Non-Vegetarian</option>
+                <option>Vegan</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1.25rem;">
+            <label class="form-label" for="p-conditions">Existing Medical Conditions</label>
+            <textarea class="form-input" id="p-conditions" rows="2" placeholder="e.g. PCOS, Thyroid, Diabetes (or None)" style="resize:vertical;"></textarea>
+          </div>
+
+          <div style="margin-bottom:1.5rem;">
+            <label class="form-label" for="p-allergies">Known Allergies</label>
+            <input class="form-input" id="p-allergies" type="text" placeholder="e.g. Penicillin, Peanuts (or None)" />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+            💾 Save Profile
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CHATBOT ─────────────────────────────────────────────────────────── -->
+<div id="chatbot-widget" style="position:fixed;bottom:1.5rem;right:1.5rem;z-index:900;">
+  <!-- Toggle button -->
+  <button id="chat-toggle" onclick="toggleChat()" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--pink-dark),var(--lav-dark));border:none;cursor:pointer;box-shadow:0 4px 20px rgba(180,80,180,.35);font-size:1.5rem;color:#fff;transition:transform .2s;" title="Health Assistant">💬</button>
+  <!-- Chat window -->
+  <div id="chat-window" style="display:none;position:absolute;bottom:68px;right:0;width:320px;background:var(--white);border-radius:var(--radius);box-shadow:0 8px 40px rgba(180,80,180,.2);border:1px solid var(--border);overflow:hidden;animation:fadeIn .25s ease;">
+    <div style="background:linear-gradient(135deg,var(--pink-dark),var(--lav-dark));padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;">
+      <div style="color:#fff;font-weight:700;">🌸 BloomBot</div>
+      <button onclick="toggleChat()" style="background:none;border:none;color:#fff;cursor:pointer;font-size:1.1rem;">✕</button>
+    </div>
+    <div id="chat-messages" style="height:260px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.75rem;">
+      <div class="bot-msg">Hi! I'm BloomBot 🌸 Ask me anything about women's health, nutrition, or fitness!</div>
+    </div>
+    <div style="padding:.75rem;border-top:1px solid var(--border);display:flex;gap:.5rem;">
+      <input id="chat-input" class="form-input" placeholder="Type a question..." style="flex:1;" onkeydown="if(event.key==='Enter')sendChat()" />
+      <button class="btn btn-primary" onclick="sendChat()" style="padding:.6rem 1rem;">➤</button>
+    </div>
+    <!-- Quick prompts -->
+    <div style="padding:.5rem .75rem .75rem;display:flex;gap:.4rem;flex-wrap:wrap;">
+      <button onclick="quickChat('Nutrition tips')" style="font-size:.72rem;padding:.25rem .6rem;border-radius:99px;background:var(--pink-light);color:var(--pink-dark);border:none;cursor:pointer;">Nutrition tips</button>
+      <button onclick="quickChat('Cycle info')" style="font-size:.72rem;padding:.25rem .6rem;border-radius:99px;background:var(--lav-light);color:var(--lav-dark);border:none;cursor:pointer;">Cycle info</button>
+      <button onclick="quickChat('Sleep tips')" style="font-size:.72rem;padding:.25rem .6rem;border-radius:99px;background:var(--pink-light);color:var(--pink-dark);border:none;cursor:pointer;">Sleep tips</button>
+      <button onclick="quickChat('Exercise advice')" style="font-size:.72rem;padding:.25rem .6rem;border-radius:99px;background:var(--lav-light);color:var(--lav-dark);border:none;cursor:pointer;">Exercise advice</button>
+    </div>
+  </div>
+</div>
+<style>
+  .bot-msg { background:var(--pink-light); color:var(--text); padding:.65rem .9rem; border-radius:12px 12px 12px 2px; font-size:.88rem; max-width:85%; line-height:1.5; }
+  .user-msg { background:linear-gradient(135deg,var(--pink-dark),var(--lav-dark)); color:#fff; padding:.65rem .9rem; border-radius:12px 12px 2px 12px; font-size:.88rem; max-width:85%; align-self:flex-end; line-height:1.5; }
+</style>
+
+<!-- ── FOOTER ──────────────────────────────────────────────────────────── -->
+<footer style="background:var(--text);color:#d1c4d8;padding:3rem 0 1.5rem;">
+  <div class="container">
+    <div class="grid-3" style="margin-bottom:2rem;gap:2rem;">
+      <div>
+        <div style="font-size:1.3rem;font-weight:800;color:#fff;margin-bottom:.75rem;">🌸 BloomCare</div>
+        <p style="font-size:.88rem;color:#b0a0b8;">Empowering women with knowledge, care, and compassion at every stage of life.</p>
+      </div>
+      <div>
+        <h3 style="color:#fff;margin-bottom:.75rem;font-size:.95rem;">Quick Links</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:.4rem;">
+          <li><a href="#menstrual" style="color:#b0a0b8;font-size:.88rem;">Cycle Information</a></li>
+          <li><a href="#tips" style="color:#b0a0b8;font-size:.88rem;">Health Tips</a></li>
+          <li><a href="#appointment" style="color:#b0a0b8;font-size:.88rem;">Book Appointment</a></li>
+          <li><a href="#emergency" style="color:#b0a0b8;font-size:.88rem;">Emergency Contacts</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:#fff;margin-bottom:.75rem;font-size:.95rem;">Contact</h3>
+        <p style="font-size:.88rem;color:#b0a0b8;line-height:2;">
+          📍 12, Health Avenue, Bengaluru<br/>
+          📞 +91 80 1234 5678<br/>
+          ✉️ hello@bloomcare.in
+        </p>
+      </div>
+    </div>
+    <div style="border-top:1px solid #4a3a4e;padding-top:1.25rem;text-align:center;">
+      <p style="font-size:.82rem;color:#8a7890;">
+        ⚕️ <strong style="color:#c0a8c8;">Disclaimer:</strong> BloomCare provides general wellness information only. It is not a substitute for professional medical advice. Always consult a qualified healthcare provider.
+      </p>
+      <p style="font-size:.8rem;color:#6a5870;margin-top:.5rem;">&copy; 2026 BloomCare. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── NAVBAR ─────────────────────────────────────────────────────────────
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+const hamburger = document.getElementById('hamburger');
+const navLinks  = document.getElementById('nav-links');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  navLinks.classList.toggle('open');
+});
+// Close menu on link click (mobile)
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    navLinks.classList.remove('open');
+  });
+});
+
+// ── HEALTH TIPS TABS ───────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tip-panel').forEach(p => p.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+  document.querySelectorAll('.tip-tab').forEach(btn => {
+    const isActive = btn.dataset.tab === tab;
+    btn.className = isActive ? 'btn btn-primary tip-tab' : 'btn btn-outline tip-tab';
+  });
+}
+
+// ── FORM HELPERS ───────────────────────────────────────────────────────
+function setError(fieldId, errId, msg) {
+  const field = document.getElementById(fieldId);
+  const err   = document.getElementById(errId);
+  if (msg) {
+    field.classList.add('invalid');
+    err.textContent = msg;
+    return false;
+  } else {
+    field.classList.remove('invalid');
+    err.textContent = '';
+    return true;
+  }
+}
+
+function showMsg(containerId, msg, type) {
+  const el = document.getElementById(containerId);
+  el.style.display = 'block';
+  el.style.background = type === 'success' ? '#e8f8ee' : '#fde8e8';
+  el.style.color       = type === 'success' ? '#2d7a4f' : '#c0392b';
+  el.style.border      = `1px solid ${type === 'success' ? '#a8d8b8' : '#f5c6c6'}`;
+  el.textContent = msg;
+  setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+// ── APPOINTMENT FORM ───────────────────────────────────────────────────
+document.getElementById('appt-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  let valid = true;
+
+  const name   = document.getElementById('a-name').value.trim();
+  const phone  = document.getElementById('a-phone').value.trim();
+  const email  = document.getElementById('a-email').value.trim();
+  const date   = document.getElementById('a-date').value;
+  const time   = document.getElementById('a-time').value;
+  const doctor = document.getElementById('a-doctor').value;
+
+  valid &= setError('a-name',   'err-a-name',   name   ? '' : 'Full name is required.');
+  valid &= setError('a-phone',  'err-a-phone',  phone  ? (!/^\d{10}$/.test(phone.replace(/\s/g,'')) ? 'Enter a valid 10-digit number.' : '') : 'Phone number is required.');
+  valid &= setError('a-email',  'err-a-email',  email  ? (isValidEmail(email) ? '' : 'Enter a valid email address.') : 'Email is required.');
+  valid &= setError('a-date',   'err-a-date',   date   ? (new Date(date) < new Date(new Date().toDateString()) ? 'Please select a future date.' : '') : 'Please select a date.');
+  valid &= setError('a-time',   'err-a-time',   time   ? '' : 'Please select a time.');
+  valid &= setError('a-doctor', 'err-a-doctor', doctor ? '' : 'Please select a specialist.');
+
+  if (valid) {
+    showMsg('appt-msg', `✅ Appointment confirmed with ${doctor} on ${new Date(date).toDateString()} at ${time}. We'll send a confirmation to ${email}.`, 'success');
+    this.reset();
+  } else {
+    showMsg('appt-msg', '❌ Please fix the errors above before submitting.', 'error');
+  }
+});
+
+// ── PROFILE FORM ───────────────────────────────────────────────────────
+document.getElementById('profile-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  let valid = true;
+
+  const name  = document.getElementById('p-name').value.trim();
+  const age   = document.getElementById('p-age').value;
+  const email = document.getElementById('p-email').value.trim();
+
+  valid &= setError('p-name',  'err-p-name',  name  ? '' : 'Full name is required.');
+  valid &= setError('p-age',   'err-p-age',   age   ? (age < 10 || age > 100 ? 'Enter a valid age (10–100).' : '') : 'Age is required.');
+  valid &= setError('p-email', 'err-p-email', email ? (isValidEmail(email) ? '' : 'Enter a valid email address.') : 'Email is required.');
+
+  if (valid) {
+    showMsg('profile-msg', `✅ Profile saved successfully! Welcome, ${name}.`, 'success');
+  } else {
+    showMsg('profile-msg', '❌ Please fix the errors above.', 'error');
+  }
+});
+
+// ── SOS ────────────────────────────────────────────────────────────────
+function triggerSOS() {
+  const panel = document.getElementById('sos-panel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  // Flash the page border red briefly
+  document.body.style.outline = '4px solid #e74c3c';
+  setTimeout(() => { document.body.style.outline = ''; }, 1500);
+}
+function closeSOS() {
+  document.getElementById('sos-panel').style.display = 'none';
+}
+
+// ── CHATBOT ────────────────────────────────────────────────────────────
+const chatResponses = {
+  'nutrition':       '🥗 Focus on iron-rich foods (spinach, lentils), calcium (dairy, broccoli), and omega-3s (salmon, walnuts). Stay hydrated with 8 glasses of water daily!',
+  'cycle':           '🩸 The average cycle is 28 days with 4 phases: Menstruation (1–5), Follicular (1–13), Ovulation (day 14), and Luteal (15–28). Track your cycle to understand your body better.',
+  'sleep':           '😴 Aim for 7–9 hours nightly. Keep a consistent bedtime, avoid screens 1 hour before bed, and try chamomile tea or light stretching to wind down.',
+  'exercise':        '🏃 150 minutes of moderate exercise per week is recommended. Try yoga, walking, or strength training. Adjust intensity based on your cycle phase.',
+  'mental':          '🧠 Practice 10 minutes of mindfulness daily, maintain social connections, and don\'t hesitate to seek professional help if you feel persistently low.',
+  'pcos':            '💊 PCOS is common and manageable. A balanced diet, regular exercise, and stress management help. Please consult a gynaecologist for personalised treatment.',
+  'period pain':     '🩹 Mild cramping is normal. Try a heating pad, light exercise, or ibuprofen. Severe pain that disrupts daily life should be evaluated by a doctor.',
+  'water':           '💧 Women should drink about 2.7 litres (11 cups) of water daily from all sources. More if you exercise or live in a hot climate.',
+  'vitamins':        '💊 Key vitamins for women: Vitamin D (bone health), Iron (energy), Folate (reproductive health), B12 (nerve function), and Calcium (bones).',
+  'stress':          '🌿 Manage stress with deep breathing, journaling, nature walks, and talking to someone you trust. Chronic stress affects hormonal balance.',
+  'default':         '🌸 I\'m here to help with general women\'s health questions! Try asking about nutrition, cycle info, sleep, exercise, mental health, or specific topics like PCOS or period pain.'
+};
+
+function getBotReply(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('nutrition') || m.includes('food') || m.includes('diet') || m.includes('eat')) return chatResponses['nutrition'];
+  if (m.includes('cycle') || m.includes('period') || m.includes('menstrual') || m.includes('menstruation')) return chatResponses['cycle'];
+  if (m.includes('sleep') || m.includes('insomnia') || m.includes('rest')) return chatResponses['sleep'];
+  if (m.includes('exercise') || m.includes('workout') || m.includes('fitness') || m.includes('gym')) return chatResponses['exercise'];
+  if (m.includes('mental') || m.includes('anxiety') || m.includes('depression') || m.includes('stress') && m.includes('mental')) return chatResponses['mental'];
+  if (m.includes('pcos') || m.includes('polycystic')) return chatResponses['pcos'];
+  if (m.includes('pain') || m.includes('cramp')) return chatResponses['period pain'];
+  if (m.includes('water') || m.includes('hydrat')) return chatResponses['water'];
+  if (m.includes('vitamin') || m.includes('supplement') || m.includes('mineral')) return chatResponses['vitamins'];
+  if (m.includes('stress')) return chatResponses['stress'];
+  return chatResponses['default'];
+}
+
+function toggleChat() {
+  const win = document.getElementById('chat-window');
+  win.style.display = win.style.display === 'none' ? 'block' : 'none';
+}
+
+function appendMsg(text, type) {
+  const msgs = document.getElementById('chat-messages');
+  const div  = document.createElement('div');
+  div.className = type === 'user' ? 'user-msg' : 'bot-msg';
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg   = input.value.trim();
+  if (!msg) return;
+  appendMsg(msg, 'user');
+  input.value = '';
+  // Simulate typing delay
+  setTimeout(() => appendMsg(getBotReply(msg), 'bot'), 500);
+}
+
+function quickChat(msg) {
+  document.getElementById('chat-input').value = msg;
+  sendChat();
+}
+</script>
+</body>
+</html>
